@@ -27,10 +27,13 @@ API robusta para gerenciamento de veículos desenvolvida com FastAPI, utilizando
 git clone https://github.com/arthurbenedetti/tinnovaRest.git cd tinnovaRest cp .env.example .env
 2. Subir Infraestrutura (Docker)
 
-docker compose up -d (Aguarde alguns segundos para o Keycloak e o Mongo inicializarem completamente os dados contivos em infra_data).
-3. Rodar a API
+3. pegue as variáveis de ambiente em ENV_VARS no "Secrets and Variables" -> "Actions" -> "Variables" no github, (de novo deixei elas nas variables e não nos secrets por facilitar copiar as mesmas).
 
-uv sync uv run uvicorn app.main:app --reload Acesse http://localhost:8000/docs para a documentação Swagger.
+docker compose up -d (Aguarde alguns segundos para o Keycloak e o Mongo inicializarem completamente os dados contivos em infra_data).
+4. Rodar a API
+
+
+5. uv sync uv run uvicorn main:app --reload Acesse http://127.0.0.1:8000/api/docs para a documentação Swagger.
 🔑 Credenciais de Acesso (Ambiente de Prova)
 
 Para facilitar a avaliação, o ambiente já vem pré-configurado:

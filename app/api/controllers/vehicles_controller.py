@@ -22,16 +22,27 @@ async def list_vehicles(
     """
     List all vehicles with optional filters.
     
+    Here is the translation for your documentation:
     Query parameters:
-    - marca: Filter by brand
-    - ano: Filter by year
-    - cor: Filter by color
-    - minPreco: Filter by minimum price
-    - maxPreco: Filter by maximum price
-    - sort_by: Sort by field (brand, year, color, price)
-    - sort_order: Sort order (asc, desc)
-    - page: Page number (default: 1)
-    - limit: Items per page (default: 10)
+
+        brand: Filter by brand
+
+        year: Filter by year
+
+        color: Filter by color
+
+        min_price: Filter by minimum price
+
+        max_price: Filter by maximum price
+
+        sort_by: Sort by field (brand, year, color, price)
+
+        sort_order: Sort order (asc, desc)
+
+        page: Page number (default: 1)
+
+        limit: Items per page (default: 10)
+        
     """
     try:
         return service.list_vehicles(params)
