@@ -1,51 +1,82 @@
 TinnovaRest 🚗💨
 
-API para gerenciamento de veículos desenvolvida com FastAPI, utilizando Keycloak (OIDC), MongoDB e Redis.
-📌 Decisões Técnicas e Notas de Projeto
+API robusta para gerenciamento de veículos desenvolvida com FastAPI, utilizando Keycloak (OIDC) para segurança, MongoDB como persistência e Redis para cache de taxas de câmbio.
+📌 Notas de Desenvolvimento (Leia antes de testar)
 
-    Variáveis de Ambiente: Por questões de segurança, as chaves reais não estão no código. Se você é um colaborador, as variáveis de ambiente necessárias estão armazenadas na UI do GitHub em Settings > Secrets and variables > Actions (dentro de Repository secrets). Use o arquivo .env.example como base para configurar seu ambiente local.
+    Persistência e infra_data: Em um cenário real de produção, a pasta infra_data jamais seria versionada. Ela foi mantida neste repositório exclusivamente por questões de facilidade para o usuário testar esta aplicação, que é uma prova técnica. Isso garante que, ao subir o Docker, o Keycloak já venha configurado com o Realm, Client e usuários, poupando o trabalho de configuração manual.
 
-    Persistência (infra_data): O diretório ./infra_data é utilizado para mapear os volumes do Docker. Isso garante que as configurações do Keycloak (Realms, Clients) e os dados do MongoDB/Redis sejam mantidos entre reinicializações dos containers, evitando a necessidade de reconfigurar o IAM toda vez que subir o ambiente.
+    Variáveis de Ambiente: Os segredos e chaves de configuração estão armazenados no GitHub em Settings > Secrets and variables > Actions (Repository secrets). Para rodar localmente, utilize o arquivo .env.example.
 
-    Filtro de Ano: A busca por ano foi implementada como valor exato e não como um range (intervalo). Essa abordagem foi escolhida por não ser um requisito explícito e para evitar a necessidade de refatorar a suíte de testes existente, mantendo a estabilidade do fluxo atual.
+    Filtro de Ano: A busca por ano foi implementada por valor exato (ex: year=2023). Optei por não implementar range (intervalo) por não ser um requisito mandatório e para manter a integridade da suíte de testes já construída, evitando refatorações desnecessárias que não agregariam ao escopo solicitado.
 
-🛠️ Stack
+🛠️ Stack Tecnológica
 
-    Python 3.13 + uv
+    Linguagem: Python 3.13
 
-    FastAPI
+    Gerenciador de Pacotes: uv
 
-    Keycloak
+    Banco de Dados: MongoDB
 
-    MongoDB & Redis
+    Cache/Rate Limit: Redis
 
-🚀 Como Rodar
-1. Preparação
-Bash
+    Auth: Keycloak (OIDC)
 
-git clone https://github.com/arthurbenedetti/tinnovaRest.git
-cd tinnovaRest
-cp .env.example .env
+🚀 Como Executar
+1. Setup inicial
 
-2. Infraestrutura
-Bash
+git clone https://github.com/arthurbenedetti/tinnovaRest.git cd tinnovaRest cp .env.example .env
+2. Subir Infraestrutura (Docker)
 
-docker compose up -d
+docker compose up -d (Aguarde alguns segundos para o Keycloak e o Mongo inicializarem completamente os dados contivos em infra_data).
+3. Rodar a API
 
-Os dados em ./infra_data serão carregados automaticamente.
-3. Execução
-Bash
+uv sync uv run uvicorn app.main:app --reload Acesse http://localhost:8000/docs para a documentação Swagger.
+🔑 Credenciais de Acesso (Ambiente de Prova)
 
-uv sync
-uv run uvicorn app.main:app --reload
+Para facilitar a avaliação, o ambiente já vem pré-configurado:
+
+    Keycloak Admin Console (http://localhost:8080):
+
+        Usuário: adminPermanent
+
+        Senha: adminPermanent
+
+        (Obviamente, eu nunca exporia credenciais de admin em um README de produção, isto é apenas para agilizar o seu teste).
+
+    Usuários da API (Realm: tinnova):
+
+        Administrador: admin-user / senha: admin-password (Permissões de Escrita/Leitura).
+
+        Comum: normal-user / senha: normal-password (Apenas Leitura).
+
+📡 Como gerar o Token no Insomnia
+
+Para testar os endpoints protegidos, configure a aba Auth no Insomnia conforme os passos abaixo:
+
+    Selecione OAuth 2.0.
+
+    Grant Type: Password Credentials.
+
+    Access Token URL: http://localhost:8080/realms/tinnova/protocol/openid-connect/token
+
+    Auth url: http://localhost:8080/realms/tinnova/protocol/openid-connect/auth
+
+    Client ID: tinnova
+
+    Redirect url: http://127.0.0.1:3000
+
+    Client Secret: EmbwsVltgufCkUp9wx9FoLl7nu7hYJOJ
+
+    Username/Password: Use admin-user ou normal-user.
+
+    Clique em "Fetch Tokens".
+
+![Configuração do Insomnia](./assets/print-insomnia.png)
 
 🧪 Testes
 
-Para rodar a suíte completa de testes (Unitários, Integração e E2E):
-Bash
+A aplicação conta com testes unitários, de integração e E2E. Para executá-los:
 
 uv run pytest
 
-🔗 Repositório
-
-https://github.com/arthurbenedetti/tinnovaRest.git
+Repositório Oficial: https://github.com/arthurbenedetti/tinnovaRest.git
